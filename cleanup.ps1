@@ -1,3 +1,6 @@
+[CmdletBinding(SupportsShouldProcess)]
+param()
+
 $folders = @(
     $env:TEMP,
     "$env:SystemRoot\Temp"
@@ -9,7 +12,11 @@ foreach ($folder in $folders) {
     if (Test-Path $folder) {
         Get-ChildItem -Path $folder -Recurse -Force -ErrorAction SilentlyContinue |
             Where-Object { -not $_.PSIsContainer -and $_.LastWriteTime -lt $cutoff } |
-            Remove-Item -Force -ErrorAction SilentlyContinue
+            ForEach-Object {
+                if ($PSCmdlet.ShouldProcess($_.FullName, "Remove")) {
+                    Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
+                }
+            }
     }
 }
 
